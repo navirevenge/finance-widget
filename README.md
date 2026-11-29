@@ -1,5 +1,7 @@
 # finance-widget
 
+[![CI](https://github.com/navirevenge/finance-widget/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/navirevenge/finance-widget/actions/workflows/ci.yml)
+
 An iPhone Home Screen widget and companion app for a personal finance dashboard: **Balance**, **Spending** and **Allocation** (how each biweekly paycheck is split across accounts). The widget's tabs switch in place, and tapping the body opens the app on the same tab. A small local Go API serves the data.
 
 Balances and spending are **sample data** in this milestone. Design: [docs/M1-design.md](docs/M1-design.md). Plan: [issues](https://github.com/navirevenge/finance-widget/issues) and [milestones](https://github.com/navirevenge/finance-widget/milestones).

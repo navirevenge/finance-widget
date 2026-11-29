@@ -1,0 +1,145 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  changes:
+    name: Detect changes
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      pull-requests: read
+    outputs:
+      api: ${{ steps.filter.outputs.api }}
+      financekit: ${{ steps.filter.outputs.financekit }}
+      ios: ${{ steps.filter.outputs.ios }}
+    steps:
+      - uses: actions/checkout@v7
+      - uses: dorny/paths-filter@ceb8a2b8f2d89434be7ff52d3de7ec3738c5cc9d # v4.0.3
+        id: filter
+        with:
+          filters: |
+            api:
+              - 'api/**'
+              - 'contract/**'
+              - '.github/workflows/ci.yml'
+            financekit:
+              - 'FinanceKit/**'
+              - 'contract/**'
+              - '.github/workflows/ci.yml'
+            ios:
+              - 'ios/**'
+              - 'FinanceKit/**'
+              - '.github/workflows/ci.yml'
+
+  api:
+    name: Go API
+    needs: changes
+    if: needs.changes.outputs.api == 'true'
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: api
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-go@v7
+        with:
+          go-version-file: api/go.mod
+          cache-dependency-path: api/go.mod
+      - name: gofmt
+        run: |
+          unformatted=$(gofmt -l .)
+          if [ -n "$unformatted" ]; then
+            echo "::error::These files need gofmt:"; echo "$unformatted"; exit 1
+          fi
+      - run: go vet ./...
+      - run: go test -race ./...
+
+  financekit:
+    name: FinanceKit
+    needs: changes
+    if: needs.changes.outputs.financekit == 'true'
+    runs-on: macos-latest
+    defaults:
+      run:
+        working-directory: FinanceKit
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/cache@v6
+        with:
+          path: FinanceKit/.build
+          key: spm-${{ runner.os }}-${{ hashFiles('FinanceKit/Package.swift', 'FinanceKit/Package.resolved') }}
+          restore-keys: spm-${{ runner.os }}-
+      - run: swift --version
+      - run: swift test
+
+  ios-build:
+    name: iOS build
+    needs: changes
+    if: needs.changes.outputs.ios == 'true'
+    runs-on: macos-latest
+    defaults:
+      run:
+        working-directory: ios
+    steps:
+      - uses: actions/checkout@v7
+      - name: Skip until project.yml exists (#7)
+        id: guard
+        run: |
+          if [ -f project.yml ]; then echo "ready=true" >> "$GITHUB_OUTPUT"
+          else echo "::notice::ios/project.yml not added yet (#7); skipping iOS build."; fi
+      - if: steps.guard.outputs.ready == 'true'
+        run: brew install xcodegen
+      - if: steps.guard.outputs.ready == 'true'
+        run: xcodegen generate
+      - if: steps.guard.outputs.ready == 'true'
+        run: |
+          xcodebuild -version
+          xcodebuild build-for-testing \
+            -project FinanceWidget.xcodeproj \
+            -scheme FinanceWidget \
+            -destination 'generic/platform=iOS Simulator' \
+            CODE_SIGNING_ALLOWED=NO
+
+  contract:
+    name: Contract fixture in sync
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - name: Bundled sample matches contract fixture
+        run: |
+          fixture=contract/dashboard.sample.json
+          bundled=FinanceKit/Resources/sample.json
+          if [ -f "$fixture" ] && [ -f "$bundled" ]; then
+            cmp "$fixture" "$bundled" || { echo "::error::$bundled differs from $fixture. Copy the fixture over."; exit 1; }
+          elif [ -f "$bundled" ]; then
+            echo "::error::$bundled exists but $fixture does not."; exit 1
+          else
+            echo "::notice::Bundled sample not added yet (#5); nothing to compare."
+          fi
+
+  ci-result:
+    name: CI result
+    if: always()
+    needs: [changes, api, financekit, ios-build, contract]
+    runs-on: ubuntu-latest
+    steps:
+      - name: Fail if any job failed or was cancelled
+        env:
+          RESULTS: ${{ join(needs.*.result, ' ') }}
+        run: |
+          echo "Job results: $RESULTS"
+          case " $RESULTS " in
+            *" failure "*|*" cancelled "*) exit 1 ;;
+          esac
