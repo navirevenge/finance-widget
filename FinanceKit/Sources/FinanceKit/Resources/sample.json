@@ -1,0 +1,42 @@
+{
+  "schemaVersion": 1,
+  "generatedAt": "2026-11-29T15:00:00Z",
+  "dataLabel": "Sample data",
+  "balances": {
+    "accounts": [
+      { "id": "chase", "name": "Chase Checking", "balanceCents": 248312 },
+      { "id": "rh", "name": "Robinhood Savings", "balanceCents": 1284250 },
+      { "id": "capone", "name": "Capital One Checking", "balanceCents": 61845 },
+      { "id": "varo", "name": "Varo Checking", "balanceCents": 38720 }
+    ]
+  },
+  "spending": {
+    "periodLabel": "Nov 1 – Nov 28 (sample)",
+    "categories": [
+      { "id": "groceries", "name": "Groceries", "amountCents": 41250 },
+      { "id": "dining", "name": "Dining out", "amountCents": 18760 },
+      { "id": "gas", "name": "Gas", "amountCents": 13480 },
+      { "id": "bills", "name": "Bills & utilities", "amountCents": 21530 },
+      { "id": "subscriptions", "name": "Subscriptions", "amountCents": 4297 },
+      { "id": "shopping", "name": "Shopping", "amountCents": 22915 }
+    ]
+  },
+  "allocation": {
+    "periodLabel": "Per biweekly paycheck",
+    "rows": [
+      { "id": "chase", "account": "Chase Checking", "amountCents": 127500, "purpose": "Bills, groceries, gas" },
+      {
+        "id": "rh",
+        "account": "Robinhood Savings",
+        "amountCents": 150000,
+        "purpose": "Savings",
+        "components": [
+          { "label": "General savings", "amountCents": 100000 },
+          { "label": "Mac", "amountCents": 50000 }
+        ]
+      },
+      { "id": "capone", "account": "Capital One Checking", "amountCents": 59100, "purpose": "Spending + card payoff" },
+      { "id": "varo", "account": "Varo Checking", "amountCents": 25000, "purpose": "Brokerage transfers" }
+    ]
+  }
+}

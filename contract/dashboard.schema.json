@@ -1,0 +1,96 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/navirevenge/finance-widget/contract/dashboard.schema.json",
+  "title": "GET /v1/dashboard response",
+  "description": "Money is integer cents. Totals are never stored; clients sum the rows. Rules JSON Schema can't express (unique ids, components <= their row) are enforced by the Go validation and the Swift tests.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schemaVersion", "generatedAt", "dataLabel", "balances", "spending", "allocation"],
+  "properties": {
+    "schemaVersion": { "const": 1 },
+    "generatedAt": { "type": "string", "format": "date-time" },
+    "dataLabel": { "type": "string", "minLength": 1 },
+    "balances": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["accounts"],
+      "properties": {
+        "accounts": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["id", "name", "balanceCents"],
+            "properties": {
+              "id": { "$ref": "#/$defs/id" },
+              "name": { "$ref": "#/$defs/text" },
+              "balanceCents": { "$ref": "#/$defs/cents" }
+            }
+          }
+        }
+      }
+    },
+    "spending": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["periodLabel", "categories"],
+      "properties": {
+        "periodLabel": { "$ref": "#/$defs/text" },
+        "categories": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["id", "name", "amountCents"],
+            "properties": {
+              "id": { "$ref": "#/$defs/id" },
+              "name": { "$ref": "#/$defs/text" },
+              "amountCents": { "$ref": "#/$defs/cents" }
+            }
+          }
+        }
+      }
+    },
+    "allocation": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["periodLabel", "rows"],
+      "properties": {
+        "periodLabel": { "$ref": "#/$defs/text" },
+        "rows": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["id", "account", "amountCents", "purpose"],
+            "properties": {
+              "id": { "$ref": "#/$defs/id" },
+              "account": { "$ref": "#/$defs/text" },
+              "amountCents": { "$ref": "#/$defs/cents" },
+              "purpose": { "$ref": "#/$defs/text" },
+              "components": {
+                "type": "array",
+                "minItems": 1,
+                "items": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": ["label", "amountCents"],
+                  "properties": {
+                    "label": { "$ref": "#/$defs/text" },
+                    "amountCents": { "$ref": "#/$defs/cents" }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "$defs": {
+    "id": { "type": "string", "pattern": "^[a-z][a-z0-9-]*$" },
+    "text": { "type": "string", "minLength": 1 },
+    "cents": { "type": "integer", "minimum": 0 }
+  }
+}

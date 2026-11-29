@@ -117,17 +117,20 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: '3.13'
+      - name: Fixture validates against the schema
+        run: |
+          pip install --quiet check-jsonschema==0.40.0
+          check-jsonschema --check-metaschema contract/dashboard.schema.json
+          check-jsonschema --schemafile contract/dashboard.schema.json contract/dashboard.sample.json
       - name: Bundled sample matches contract fixture
         run: |
           fixture=contract/dashboard.sample.json
-          bundled=FinanceKit/Resources/sample.json
-          if [ -f "$fixture" ] && [ -f "$bundled" ]; then
-            cmp "$fixture" "$bundled" || { echo "::error::$bundled differs from $fixture. Copy the fixture over."; exit 1; }
-          elif [ -f "$bundled" ]; then
-            echo "::error::$bundled exists but $fixture does not."; exit 1
-          else
-            echo "::notice::Bundled sample not added yet (#5); nothing to compare."
-          fi
+          bundled=FinanceKit/Sources/FinanceKit/Resources/sample.json
+          if [ ! -f "$bundled" ]; then echo "::error::$bundled is missing. Copy $fixture there."; exit 1; fi
+          cmp "$fixture" "$bundled" || { echo "::error::$bundled differs from $fixture. Copy the fixture over."; exit 1; }
 
   ci-result:
     name: CI result
