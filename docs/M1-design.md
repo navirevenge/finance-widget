@@ -15,12 +15,13 @@ What I found:
 ### Repo layout (`navirevenge/finance-widget`, private)
 ```
 contract/dashboard.sample.json   # one fixture both sides test against
+contract/dashboard.schema.json   # JSON Schema for the response (checked in CI)
 api/                             # Go module
   cmd/server/main.go             # :8080, flag -fixture=../contract/dashboard.sample.json
   internal/dashboard/            # types, load+validate, handler, tests
 FinanceKit/                      # local Swift package (no Xcode needed for `swift test`)
   Sources/FinanceKit/            # Dashboard model, Money formatting, totals, SnapshotStore, APIClient
-  Resources/sample.json          # bundled first-launch data (copy of the contract fixture)
+  Sources/FinanceKit/Resources/sample.json  # bundled first-launch data (copy of the contract fixture)
   Tests/FinanceKitTests/
 ios/project.yml                  # XcodeGen spec → FinanceWidget.xcodeproj (app + widget extension)
 ios/App/                         # SwiftUI app
@@ -76,7 +77,7 @@ The first workflow lands in issue 2, before any feature code. From then on, ever
 | `financekit` | `macos-latest` | `FinanceKit/**`, `contract/**` | `swift test` |
 | `ios-build` | `macos-latest` | `ios/**`, `FinanceKit/**` | `brew install xcodegen`, `xcodegen`, `xcodebuild build-for-testing` for an iPhone Simulator |
 
-- **Contract job:** a small check that `FinanceKit/Resources/sample.json` is identical to `contract/dashboard.sample.json`, so the bundled data can't drift from the fixture.
+- **Contract job:** a small check that `FinanceKit/Sources/FinanceKit/Resources/sample.json` is identical to `contract/dashboard.sample.json`, so the bundled data can't drift from the fixture.
 - **Branch protection on `main`:** these checks must pass before a PR can merge.
 - **Cost:** a private repo gets 2,000 free Actions minutes a month, and macOS minutes count 10× (about 200 real macOS minutes). That's why the Swift jobs have path filters and Go runs on Linux. Making the repo public makes standard runners free. Running macOS jobs only on PRs, not on every push, is another lever.
 

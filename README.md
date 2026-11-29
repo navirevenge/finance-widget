@@ -10,7 +10,7 @@ Balances and spending are **sample data** in this milestone. Design: [docs/M1-de
 
 | Path | What |
 |---|---|
-| `contract/` | Shared JSON response format and sample fixture |
+| `contract/` | Shared JSON response format: fixture, JSON Schema and field reference ([contract/README.md](contract/README.md)) |
 | `api/` | Go API: `GET /v1/dashboard` |
 | `FinanceKit/` | Swift package shared by the app and the widget |
 | `ios/` | XcodeGen spec for the app and widget extension |
